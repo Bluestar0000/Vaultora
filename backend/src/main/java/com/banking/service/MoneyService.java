@@ -22,6 +22,7 @@ public class MoneyService {
 
     @Transactional
     public AccountResponse deposit(Long accountId, BigDecimal amount) {
+        requirePositive(amount);
         Account account = accountRepository.findByIdForUpdate(accountId)
                 .orElseThrow(() -> new NotFoundException("Account not found"));
 
@@ -40,6 +41,7 @@ public class MoneyService {
 
     @Transactional
     public AccountResponse withdraw(Long accountId, BigDecimal amount) {
+        requirePositive(amount);
         Account account = accountRepository.findByIdForUpdate(accountId)
                 .orElseThrow(() -> new NotFoundException("Account not found"));
 
@@ -61,6 +63,7 @@ public class MoneyService {
 
     @Transactional
     public AccountResponse transfer(Long fromId, Long toId, BigDecimal amount) {
+        requirePositive(amount);
         if (fromId.equals(toId)) {
             throw new BusinessException("Cannot transfer to the same account");
         }
@@ -127,5 +130,10 @@ public class MoneyService {
         return new AccountResponse(account.getId(), account.getAccountNumber(),
                 account.getAccountType(), account.getBalance(), account.getStatus(),
                 account.getCustomer().getId());
+    }
+    private void requirePositive(BigDecimal amount) {
+        if (amount == null || amount.signum() <= 0) {
+            throw new BusinessException("Amount must be greater than zero");
+        }
     }
 }
