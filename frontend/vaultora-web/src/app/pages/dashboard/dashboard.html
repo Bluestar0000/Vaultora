@@ -1,0 +1,61 @@
+<section class="card">
+  <h2>Your accounts</h2>
+  @if (loading()) {
+    <p class="muted">Loading...</p>
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else {
+    <p class="muted">Total balance</p>
+    <p class="total">{{ total() | currency: 'INR' }}</p>
+  }
+</section>
+
+<div class="grid">
+  @for (a of accounts(); track a.id) {
+    <article class="card account">
+      <div class="head">
+        <strong>{{ a.accountType }}</strong>
+        <span class="badge" [class.frozen]="a.status === 'FROZEN'" [class.closed]="a.status === 'CLOSED'">
+          {{ a.status }}
+        </span>
+      </div>
+      <p class="muted">{{ a.accountNumber }}</p>
+      <p class="balance">{{ a.balance | currency: 'INR' }}</p>
+      <div class="actions">
+        <a [routerLink]="['/statement', a.id]">Statement</a>
+        <a routerLink="/money" [queryParams]="{ account: a.id }">Move money</a>
+      </div>
+    </article>
+  } @empty {
+    @if (!loading()) {
+      <p class="card">You have no accounts yet. Open one below.</p>
+    }
+  }
+</div>
+
+<section class="card">
+  <h3>Open a new account</h3>
+  <form [formGroup]="form" (ngSubmit)="open()" novalidate>
+    <label>
+      Account type
+      <select formControlName="accountType">
+        <option value="SAVINGS">Savings (earns monthly interest)</option>
+        <option value="CURRENT">Current</option>
+      </select>
+    </label>
+    <label>
+      Opening deposit (INR)
+      <input formControlName="initialDeposit" inputmode="decimal" />
+    </label>
+    @if (form.controls.initialDeposit.touched && form.controls.initialDeposit.invalid) {
+      <p class="error">Enter an amount with at most 2 decimal places.</p>
+    }
+    @if (formError()) {
+      <p class="error">{{ formError() }}</p>
+    }
+    @if (message()) {
+      <p class="ok">{{ message() }}</p>
+    }
+    <button type="submit" class="primary" [disabled]="busy()">Open account</button>
+  </form>
+</section>

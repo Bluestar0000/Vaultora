@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -76,5 +77,19 @@ public class AccountService {
         return new AccountResponse(account.getId(), account.getAccountNumber(),
                 account.getAccountType(), account.getBalance(), account.getStatus(),
                 account.getCustomer().getId());
+    }
+
+    @Transactional(readOnly = true)
+    public List<AccountResponse> listForCustomer(Long customerId) {
+        return accountRepository.findByCustomer_IdOrderByIdAsc(customerId).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Long idByAccountNumber(String accountNumber) {
+        return accountRepository.findByAccountNumber(accountNumber.trim())
+                .map(Account::getId)
+                .orElseThrow(() -> new NotFoundException("Recipient account not found"));
     }
 }

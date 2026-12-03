@@ -1,0 +1,50 @@
+<section class="card narrow">
+  <h2>Move money</h2>
+
+  <div class="tabs">
+    <button type="button" [class.active]="mode() === 'deposit'" (click)="setMode('deposit')">Deposit</button>
+    <button type="button" [class.active]="mode() === 'withdraw'" (click)="setMode('withdraw')">Withdraw</button>
+    <button type="button" [class.active]="mode() === 'transfer'" (click)="setMode('transfer')">Transfer</button>
+  </div>
+
+  @if (activeAccounts().length === 0) {
+    <p class="muted">You have no active accounts. Open one on the Accounts page.</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label>
+        {{ mode() === 'transfer' ? 'From account' : 'Account' }}
+        <select formControlName="accountId">
+          @for (a of activeAccounts(); track a.id) {
+            <option [ngValue]="a.id">{{ a.accountNumber }} ({{ a.accountType }}) - {{ a.balance }}</option>
+          }
+        </select>
+      </label>
+
+      @if (mode() === 'transfer') {
+        <label>
+          Recipient account number
+          <input formControlName="toAccountNumber" placeholder="VLT..." />
+        </label>
+      }
+
+      <label>
+        Amount (INR)
+        <input formControlName="amount" inputmode="decimal" placeholder="0.00" />
+      </label>
+
+      @if (form.controls.amount.touched && form.controls.amount.invalid) {
+        <p class="error">Enter an amount above 0 with at most 2 decimal places.</p>
+      }
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+      @if (success()) {
+        <p class="ok">{{ success() }}</p>
+      }
+
+      <button type="submit" class="primary" [disabled]="busy()">
+        {{ mode() === 'deposit' ? 'Deposit' : mode() === 'withdraw' ? 'Withdraw' : 'Send' }}
+      </button>
+    </form>
+  }
+</section>

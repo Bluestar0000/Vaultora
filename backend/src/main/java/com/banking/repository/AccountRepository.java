@@ -21,6 +21,8 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     @Query("select a from Account a where a.id = :id")
     Optional<Account> findByIdForUpdate(@Param("id") Long id);
     Page<Account> findByStatus(Account.Status status, Pageable pageable);
+    List<Account> findByCustomer_IdOrderByIdAsc(Long customerId);
+    Optional<Account> findByAccountNumber(String accountNumber);
 
     long countByStatus(Account.Status status);
 

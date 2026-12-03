@@ -1,0 +1,65 @@
+<section class="card">
+  <p><a routerLink="/dashboard">&larr; Back to accounts</a></p>
+  <h2>Statement</h2>
+  @if (account(); as a) {
+    <p class="muted">{{ a.accountNumber }} ({{ a.accountType }})</p>
+    <p class="balance">Balance: {{ a.balance | currency: 'INR' }}</p>
+  }
+
+  <div class="row">
+    <label>
+      From
+      <input type="date" [value]="from()" (input)="from.set($any($event.target).value)" />
+    </label>
+    <label>
+      To
+      <input type="date" [value]="to()" (input)="to.set($any($event.target).value)" />
+    </label>
+    <button type="button" class="primary" (click)="apply()">Apply</button>
+  </div>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Details</th>
+        <th class="num">Debit</th>
+        <th class="num">Credit</th>
+        <th class="num">Balance</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of rows(); track r.transactionId) {
+        <tr>
+          <td>{{ r.createdAt | date: 'dd MMM yyyy, HH:mm' }}</td>
+          <td>{{ r.description ?? r.type }}</td>
+          <td class="num">
+            @if (r.direction === 'DEBIT') {
+              {{ r.amount | currency: 'INR' }}
+            }
+          </td>
+          <td class="num">
+            @if (r.direction === 'CREDIT') {
+              {{ r.amount | currency: 'INR' }}
+            }
+          </td>
+          <td class="num">{{ r.runningBalance | currency: 'INR' }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="muted">{{ loading() ? 'Loading...' : 'No transactions in this period.' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <div class="row pager">
+    <button type="button" (click)="go(-1)" [disabled]="page() === 0">Newer</button>
+    <span class="muted">Page {{ page() + 1 }}</span>
+    <button type="button" (click)="go(1)" [disabled]="!hasNext()">Older</button>
+  </div>
+</section>

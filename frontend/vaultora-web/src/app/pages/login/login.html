@@ -1,0 +1,50 @@
+<section class="card auth">
+  <h2>{{ mode() === 'login' ? 'Sign in' : 'Create your account' }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (mode() === 'register') {
+      <label>
+        Full name
+        <input formControlName="fullName" autocomplete="name" />
+      </label>
+      <label>
+        Phone
+        <input formControlName="phone" autocomplete="tel" />
+      </label>
+      <label>
+        Address (optional)
+        <input formControlName="address" autocomplete="street-address" />
+      </label>
+    }
+
+    <label>
+      Email
+      <input type="email" formControlName="email" autocomplete="email" />
+    </label>
+    <label>
+      Password
+      <input type="password" formControlName="password" autocomplete="current-password" />
+    </label>
+
+    @if (form.touched && form.invalid) {
+      <p class="error">Please fill in the required fields. Your password needs at least 8 characters.</p>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button type="submit" class="primary" [disabled]="busy()">
+      {{ mode() === 'login' ? 'Sign in' : 'Register' }}
+    </button>
+  </form>
+
+  <p class="switch">
+    @if (mode() === 'login') {
+      New here?
+      <button type="button" class="link" (click)="setMode('register')">Create an account</button>
+    } @else {
+      Already registered?
+      <button type="button" class="link" (click)="setMode('login')">Sign in</button>
+    }
+  </p>
+</section>

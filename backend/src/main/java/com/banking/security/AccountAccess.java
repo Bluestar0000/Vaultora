@@ -18,7 +18,7 @@ public class AccountAccess {
         return "ADMIN".equals(jwt.getClaimAsString("role"));
     }
 
-    private Long customerId(Jwt jwt) {
+    public Long customerId(Jwt jwt) {
         Number n = jwt.getClaim("customerId");
         return n == null ? null : n.longValue();
     }

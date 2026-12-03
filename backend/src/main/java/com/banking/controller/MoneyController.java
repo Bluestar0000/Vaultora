@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import com.banking.service.AccountService;
 
 @RestController
 @RequestMapping("/api/accounts")
@@ -18,6 +19,7 @@ public class MoneyController {
 
     private final MoneyService moneyService;
     private final AccountAccess accountAccess;
+    private final AccountService accountService;
 
     @PostMapping("/{id}/deposit")
     public AccountResponse deposit(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
@@ -36,7 +38,8 @@ public class MoneyController {
     @PostMapping("/transfer")
     public AccountResponse transfer(@AuthenticationPrincipal Jwt jwt,
                                     @Valid @RequestBody TransferRequest request) {
-        accountAccess.checkAccount(jwt, request.fromAccountId());   // only the SENDER must be yours
-        return moneyService.transfer(request.fromAccountId(), request.toAccountId(), request.amount());
+        accountAccess.checkAccount(jwt, request.fromAccountId());  
+        Long toId = accountService.idByAccountNumber(request.toAccountNumber());
+        return moneyService.transfer(request.fromAccountId(), toId, request.amount());
     }
 }
