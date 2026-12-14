@@ -11,7 +11,7 @@ SELECT a.account_number, c.full_name, ip.period_month, ip.amount AS interest_ear
 FROM interest_postings ip
 JOIN accounts a  ON a.account_id  = ip.account_id
 JOIN customers c ON c.customer_id = a.customer_id
-WHERE ip.period_month = DATE '2026-11-01'      -- change the month
+WHERE ip.period_month = DATE '2026-11-01'     
 ORDER BY ip.amount DESC;
 
 -- Interest paid per month for all accounts
