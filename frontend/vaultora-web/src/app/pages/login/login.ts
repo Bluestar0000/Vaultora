@@ -58,7 +58,7 @@ export class Login {
           });
 
     call.subscribe({
-      next: () => this.router.navigateByUrl('/dashboard'),
+      next: () => this.router.navigateByUrl(this.auth.role() === 'ADMIN' ? '/admin' : '/dashboard'),
       error: (e: unknown) => {
         this.error.set(errorMessage(e));
         this.busy.set(false);

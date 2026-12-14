@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16
+    container_name: vaultora-db
+    environment:
+      POSTGRES_USER: ${DB_USER:-bank}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bank123}
+      POSTGRES_DB: vaultora
+    ports:
+      - "5433:5432"
+    volumes:
+      - vaultora-data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+volumes:
+  vaultora-data:

@@ -38,7 +38,7 @@ public class MoneyController {
     @PostMapping("/transfer")
     public AccountResponse transfer(@AuthenticationPrincipal Jwt jwt,
                                     @Valid @RequestBody TransferRequest request) {
-        accountAccess.checkAccount(jwt, request.fromAccountId());  
+        accountAccess.checkAccount(jwt, request.fromAccountId());
         Long toId = accountService.idByAccountNumber(request.toAccountNumber());
         return moneyService.transfer(request.fromAccountId(), toId, request.amount());
     }

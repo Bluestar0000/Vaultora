@@ -5,6 +5,9 @@
       <a routerLink="/dashboard">Accounts</a>
       <a routerLink="/money">Move money</a>
     }
+    @if (auth.role() === 'ADMIN') {
+      <a routerLink="/admin">Admin</a>
+    }
     <span class="who">{{ auth.role() }}</span>
     <button type="button" class="link" (click)="auth.logout()">Log out</button>
   }

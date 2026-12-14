@@ -1,0 +1,124 @@
+@if (summary(); as s) {
+  <div class="tiles">
+    <div class="tile"><span>{{ s.customers }}</span>Customers</div>
+    <div class="tile"><span>{{ s.accounts }}</span>Accounts</div>
+    <div class="tile"><span>{{ s.activeAccounts }}</span>Active</div>
+    <div class="tile"><span>{{ s.frozenAccounts }}</span>Frozen</div>
+    <div class="tile"><span>{{ s.closedAccounts }}</span>Closed</div>
+  </div>
+}
+
+<section class="card">
+  <div class="tabs">
+    <button type="button" [class.active]="tab() === 'accounts'" (click)="setTab('accounts')">Accounts</button>
+    <button type="button" [class.active]="tab() === 'customers'" (click)="setTab('customers')">Customers</button>
+  </div>
+
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
+  @if (message()) {
+    <p class="ok">{{ message() }}</p>
+  }
+
+  @if (tab() === 'accounts') {
+    <label class="filter">
+      Status
+      <select (change)="setFilter($any($event.target).value)">
+        <option value="">All</option>
+        <option value="ACTIVE">Active</option>
+        <option value="FROZEN">Frozen</option>
+        <option value="CLOSED">Closed</option>
+      </select>
+    </label>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Account</th>
+          <th>Type</th>
+          <th>Customer</th>
+          <th class="num">Balance</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of accounts()?.content ?? []; track a.id) {
+          <tr>
+            <td>{{ a.accountNumber }}</td>
+            <td>{{ a.accountType }}</td>
+            <td>#{{ a.customerId }}</td>
+            <td class="num">{{ a.balance | currency: 'INR' }}</td>
+            <td>
+              <span class="badge" [class.frozen]="a.status === 'FROZEN'" [class.closed]="a.status === 'CLOSED'">
+                {{ a.status }}
+              </span>
+            </td>
+            <td class="actions-cell">
+              @if (a.status === 'ACTIVE') {
+                <button type="button" class="link" [disabled]="busy()" (click)="act('freeze', a)">Freeze</button>
+              }
+              @if (a.status === 'FROZEN') {
+                <button type="button" class="link" [disabled]="busy()" (click)="act('unfreeze', a)">Unfreeze</button>
+              }
+              @if (a.status !== 'CLOSED') {
+                <button type="button" class="link danger" [disabled]="busy()" (click)="act('close', a)">Close</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="muted">No accounts found.</td></tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of customers()?.content ?? []; track c.id) {
+          <tr>
+            <td>{{ c.id }}</td>
+            <td>{{ c.fullName }}</td>
+            <td>{{ c.email }}</td>
+            <td>{{ c.phone }}</td>
+            <td>{{ c.status }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="muted">No customers found.</td></tr>
+        }
+      </tbody>
+    </table>
+  }
+
+  @if (current(); as p) {
+    <div class="row pager">
+      <button type="button" (click)="go(-1)" [disabled]="page() === 0">Previous</button>
+      <span class="muted">Page {{ page() + 1 }} of {{ p.totalPages || 1 }} ({{ p.totalElements }} total)</span>
+      <button type="button" (click)="go(1)" [disabled]="page() + 1 >= p.totalPages">Next</button>
+    </div>
+  }
+</section>
+
+<section class="card">
+  <h3>Monthly interest</h3>
+  <p class="muted">Pays savings interest for a completed month. It is safe to run again: a month is paid once per account.</p>
+  <div class="row">
+    <label>
+      Month
+      <input type="month" [value]="interestMonth()" (input)="interestMonth.set($any($event.target).value)" />
+    </label>
+    <button type="button" class="primary" [disabled]="busy()" (click)="runInterest()">Run interest</button>
+  </div>
+  @if (interestResult(); as r) {
+    <p class="ok">{{ r.month }}: checked {{ r.accountsChecked }} savings accounts, paid {{ r.accountsPaid }}.</p>
+  }
+</section>
