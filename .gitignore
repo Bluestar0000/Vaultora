@@ -8,6 +8,7 @@
 # Environment files
 .env
 .env.*
+!.env.example
 
 # Angular
 .angular/
@@ -30,3 +31,4 @@ Thumbs.db
 # Java
 **/target/
 *.iml
+
