@@ -86,3 +86,17 @@ CREATE TABLE idempotency_keys (
 );
 
 CREATE INDEX idx_idempotency_created ON idempotency_keys (created_at);
+
+CREATE TABLE app_users (
+    user_id       BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email         VARCHAR(254) NOT NULL UNIQUE,
+    password_hash VARCHAR(100) NOT NULL,
+    role          VARCHAR(20)  NOT NULL CHECK (role IN ('CUSTOMER', 'ADMIN')),
+    customer_id   BIGINT UNIQUE,
+    created_at    TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CONSTRAINT fk_user_customer FOREIGN KEY (customer_id) REFERENCES customers (customer_id),
+    CONSTRAINT chk_role_customer CHECK (
+        (role = 'CUSTOMER' AND customer_id IS NOT NULL)
+        OR (role = 'ADMIN' AND customer_id IS NULL)
+    )
+);
