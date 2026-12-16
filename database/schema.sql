@@ -74,3 +74,15 @@ CREATE TABLE interest_postings (
     CONSTRAINT fk_interest_account
         FOREIGN KEY (account_id) REFERENCES accounts(account_id)
 );
+
+CREATE TABLE idempotency_keys (
+    owner           VARCHAR(254)  NOT NULL,
+    idem_key        VARCHAR(64)   NOT NULL,
+    request_hash    VARCHAR(64)   NOT NULL,
+    resp_account_id BIGINT,
+    resp_balance    NUMERIC(19,2),
+    created_at      TIMESTAMPTZ   NOT NULL DEFAULT now(),
+    CONSTRAINT idempotency_keys_pkey PRIMARY KEY (owner, idem_key)
+);
+
+CREATE INDEX idx_idempotency_created ON idempotency_keys (created_at);
