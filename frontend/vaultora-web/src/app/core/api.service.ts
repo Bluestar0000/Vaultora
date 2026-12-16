@@ -41,16 +41,22 @@ export class ApiService {
     return this.http.post<Account>('/api/accounts', { customerId, accountType, initialDeposit });
   }
 
-  deposit(id: number, amount: number): Observable<Account> {
-    return this.http.post<Account>(`/api/accounts/${id}/deposit`, { amount });
+    deposit(id: number, amount: number, key: string): Observable<Account> {
+    return this.http.post<Account>(`/api/accounts/${id}/deposit`, { amount }, {
+      headers: { 'Idempotency-Key': key },
+    });
   }
 
-  withdraw(id: number, amount: number): Observable<Account> {
-    return this.http.post<Account>(`/api/accounts/${id}/withdraw`, { amount });
+  withdraw(id: number, amount: number, key: string): Observable<Account> {
+    return this.http.post<Account>(`/api/accounts/${id}/withdraw`, { amount }, {
+      headers: { 'Idempotency-Key': key },
+    });
   }
 
-  transfer(fromAccountId: number, toAccountNumber: string, amount: number): Observable<Account> {
-    return this.http.post<Account>('/api/accounts/transfer', { fromAccountId, toAccountNumber, amount });
+  transfer(fromAccountId: number, toAccountNumber: string, amount: number, key: string): Observable<Account> {
+    return this.http.post<Account>('/api/accounts/transfer', { fromAccountId, toAccountNumber, amount }, {
+      headers: { 'Idempotency-Key': key },
+    });
   }
 
   statement(id: number, from: string, to: string, page: number, size: number): Observable<StatementEntry[]> {

@@ -28,6 +28,8 @@ export class Money implements OnInit {
   protected readonly error = signal('');
   protected readonly success = signal('');
 
+  private attemptKey = crypto.randomUUID();
+
   protected readonly form = this.fb.nonNullable.group({
     accountId: [0, [Validators.min(1)]],
     toAccountNumber: [''],
@@ -35,6 +37,7 @@ export class Money implements OnInit {
   });
 
   ngOnInit(): void {
+    this.form.valueChanges.subscribe(() => (this.attemptKey = crypto.randomUUID()));
     this.loadAccounts(Number(this.route.snapshot.queryParamMap.get('account')) || 0);
   }
 
@@ -54,6 +57,7 @@ export class Money implements OnInit {
 
   protected setMode(mode: Mode): void {
     this.mode.set(mode);
+    this.attemptKey = crypto.randomUUID();
     this.error.set('');
     this.success.set('');
     this.form.controls.toAccountNumber.setValidators(mode === 'transfer' ? [Validators.required] : []);
@@ -61,6 +65,9 @@ export class Money implements OnInit {
   }
 
   protected submit(): void {
+    if (this.busy()) {
+      return;
+    }
     this.error.set('');
     this.success.set('');
     if (this.form.invalid) {
@@ -82,12 +89,13 @@ export class Money implements OnInit {
       return;
     }
 
+    const key = this.attemptKey;
     const call =
       this.mode() === 'deposit'
-        ? this.api.deposit(v.accountId, amount)
+        ? this.api.deposit(v.accountId, amount, key)
         : this.mode() === 'withdraw'
-          ? this.api.withdraw(v.accountId, amount)
-          : this.api.transfer(v.accountId, v.toAccountNumber.trim(), amount);
+          ? this.api.withdraw(v.accountId, amount, key)
+          : this.api.transfer(v.accountId, v.toAccountNumber.trim(), amount, key);
 
     this.busy.set(true);
     call.subscribe({
