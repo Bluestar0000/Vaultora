@@ -4,7 +4,6 @@ A banking account and transaction system built as an internship assignment.
 Customers can open savings and current accounts, deposit, withdraw and transfer money, and view statements. Admins can freeze, unfreeze and close accounts and run the monthly interest posting.
 
 **Live application:** https://vaultora-nikhila.duckdns.org
-Demo logins are in the submission message.
 
 ## Tech stack
 
