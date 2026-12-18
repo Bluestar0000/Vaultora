@@ -23,7 +23,6 @@ public class AccountAccess {
         return n == null ? null : n.longValue();
     }
 
-    /** The caller must own the account (admins may access any). Otherwise: 404, so nothing leaks. */
     @Transactional(readOnly = true)
     public void checkAccount(Jwt jwt, Long accountId) {
         if (isAdmin(jwt)) {

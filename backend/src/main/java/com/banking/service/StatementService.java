@@ -20,9 +20,6 @@ import java.util.UUID;
 public class StatementService {
 
     private static final ZoneId BANK_ZONE = ZoneId.of("Asia/Kolkata");
-
-    // The window function runs over ALL rows of the account first and
-    // then the date filter is applied so the running balance stays correct.
     private static final String SQL = """
             SELECT * FROM (
                 SELECT transaction_id, reference_number, created_at, transaction_type,

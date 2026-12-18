@@ -29,7 +29,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 class ConcurrentWithdrawalTest {
 
-    // Same time zone fix as the app's VM option, so tests can connect to PostgreSQL
     static {
         TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata"));
     }
@@ -81,12 +80,11 @@ class ConcurrentWithdrawalTest {
         for (int i = 0; i < threads; i++) {
             futures.add(pool.submit(() -> {
                 ready.countDown();
-                go.await();                       // all threads wait here, then start together
+                go.await();
                 try {
                     moneyService.withdraw(accountId, new BigDecimal("8000.00"));
                     successes.incrementAndGet();
                 } catch (BusinessException ignored) {
-                    // "Insufficient funds" is the correct result for the losers
                 }
                 return null;
             }));

@@ -23,7 +23,7 @@ public class InterestService {
     private final TransactionRepository transactionRepository;
     private final JdbcTemplate jdbc;
 
-    /** Returns true if interest was paid, false if skipped (already paid, not eligible, or zero). */
+    /** Returns true if interest was paid and false if skipped(already paid, not eligible, or zero). */
     @Transactional
     public boolean postInterest(Long accountId, YearMonth month) {
         Account account = accountRepository.findByIdForUpdate(accountId).orElse(null);
@@ -39,9 +39,6 @@ public class InterestService {
         if (interest.signum() <= 0) {
             return false;
         }
-
-        // Claim the month first. The primary key (account_id, period_month) makes this
-        // succeed only once; a second attempt inserts 0 rows and we stop.
         int claimed = jdbc.update(
                 "INSERT INTO interest_postings (account_id, period_month, amount) "
                         + "VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
